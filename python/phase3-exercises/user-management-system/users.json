@@ -1,23 +1,9 @@
 [
     {
-        "id": 1,
-        "name": "Mohamed",
-        "email": "mohamed@gmail.com",
-        "age": "22",
-        "role": "Engineer"
-    },
-    {
-        "id": 2,
-        "name": "thayub",
-        "email": "thayub@gmail.com",
-        "age": 20,
-        "role": "dev"
-    },
-    {
-        "id": 3,
-        "name": "Aadil",
-        "email": "Aadil@gmail.com",
-        "age": 20,
-        "role": "Marketing"
+        "Id": 1,
+        "Name": "Aakib",
+        "Email": "aakib@gmail.com",
+        "Age": 12,
+        "Role": "children"
     }
 ]
