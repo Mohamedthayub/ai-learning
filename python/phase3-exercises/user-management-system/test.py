@@ -1,15 +1,17 @@
-# import json 
 
-with  open('users.json','r') as file:
-    users = json.load(file)
-    for item in  users:
-        print("-------------------------------------------")
-        for [key,value] in item.items():
-            print(f"{key} : {value}")
-
-
-
-
-
-name = input("Enter the name")
-print(name)
+users = [
+    {
+        "Id": 1,
+        "Name": "Aakib",
+        "Email": "aakib@gmail.com",
+        "Age": 12,
+        "Role": "children"
+    },
+    {
+        "Id": 2,
+        "Name": "Basha",
+        "Email": "basha@gmail.com",
+        "Age": 25,
+        "Role": "Master"
+    }
+]

@@ -58,10 +58,27 @@ def showUsersCount():
         users = json.load(file)
         print(f"Total Registered Users: {len(users)}")  
 
+def searchUsersById(userId):
+    with open ('users.json','r') as file:
+        users = json.load(file)
 
+        for user in users:
+            if(user["Id"] == userId):
+                for [key,value] in user.items():
+                    print(f"{key}  : {value}")
+        else:
+            print("User Not Found")
+            
+def exitApp():
+    print("Thank you for using User Management System!")
+    print("Goodbye!")
+    
+        
 def main():
     print("Welcome to the User  Management System")
     print("----------------------------------------")
+    commands = ["show","add","count","findUserById","exit"]
+    print(f"What do you wanna do ${commands}")
     command = input("Enter the command :").strip()
     if(command == "show"):
         showAllUsers()
@@ -69,12 +86,18 @@ def main():
         name = input("Enter the name   :")
         email = input("Enter the email :")
         age = input("Enter the age     :")
-        role = input("Enter the role of the user :")
+        role = input("Enter the role ofhe user :")
         isValidate = validateInput(name,email,age,role)
         if(isValidate):
             createUser(name,email,age,role)  
     if(command == "count"):
         showUsersCount()
+    if(command == "findUserById"):
+        id = int(input("Enter the User Id :"))
+        searchUsersById(id)
+    if(command == "exit"):
+        exitApp()
+        exit()
     else:
         print("Invalid command")
 main()
