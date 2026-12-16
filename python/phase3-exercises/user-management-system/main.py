@@ -86,7 +86,7 @@ def main():
         name = input("Enter the name   :")
         email = input("Enter the email :")
         age = input("Enter the age     :")
-        role = input("Enter the role ofhe user :")
+        role = input("Enter the role of the user :")
         isValidate = validateInput(name,email,age,role)
         if(isValidate):
             createUser(name,email,age,role)  

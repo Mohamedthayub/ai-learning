@@ -12,5 +12,12 @@
         "Email": "basha@gmail.com",
         "Age": 25,
         "Role": "Master"
+    },
+    {
+        "Id": 3,
+        "Name": "Sulaiman",
+        "Email": "sulaiman@gmail.com",
+        "Age": 20,
+        "Role": "Accounts"
     }
 ]
