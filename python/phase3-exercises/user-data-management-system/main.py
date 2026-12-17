@@ -1,7 +1,8 @@
 import json
 import sys
 from pathlib import Path
-def validateInput(name,email,age,role):
+import re 
+def validateEmptyInput(name,email,age,role):
     if(not name):
         print("Name should not be empty")
         return False
@@ -15,8 +16,41 @@ def validateInput(name,email,age,role):
         print("Role should not be empty")
         return False
     return True
-# def validateUserAge(age):
+
+def validateName(name):
+    if(not name):
+        print("Name should not be empty")
+        return False
+    if(len(name) < 3):
+        print("Name should not be less than 3 character")
+        return False
     
+    return True
+
+def validateEmail(email):
+    pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    return bool(re.fullmatch(pattern, email))
+
+    
+    
+def validateUserAge(age):
+    if(not age):
+        print("Age should not be empty")
+        return False
+    if(age < 1 or age > 100):
+        print("Age should not be less than  1 and greater than 100")
+        return False
+    return True
+
+def  validateRole(role):
+    if(not role):
+        print("Role should not be empty")
+        return False
+    if (len(role) < 2):
+        print("Role should not be less than 2 character")
+        return False
+    return True
+
 def showAllUsers():
     with open('users.json','r') as file:
         users = json.load(file)
@@ -91,32 +125,38 @@ def updateUser():
 
             if(command == 1):
                 newName = input("Enter the new Name :")
-                for user in users:
-                    if user["Id"] == userId:
-                        user["Name"] = newName
-                        print("User name updated Successfully")
-                        break
+                if(validateName(newName)):
+                    for user in users:
+                        if user["Id"] == userId:
+                           user["Name"] = newName
+                           print("User name updated Successfully")
+                           break
             if(command == 2):
                 newEmail  = input("Enter the new Email :") 
-                for user in users:
-                    if user["Id"] == userId:
-                        user["Email"] = newEmail
-                        print("User Email updated Successfully")
-                        break
+                if(not validateEmail(newEmail)):    
+                    print("Invalid Email")
+                else:     
+                    for user in users:
+                        if user["Id"] == userId:
+                            user["Email"] = newEmail
+                            print("User Email updated Successfully")
+                            break
             if(command == 3):
                 newAge = int(input("Enter the newAge :"))
-                for user in  users:
-                    if(user["Id"] == userId):
-                        user["Age"] = newAge
-                        print("User Age updated Successfully")
-                        break
+                if(validateUserAge(newAge)):
+                    for user in  users:
+                        if(user["Id"] == userId):
+                            user["Age"] = newAge
+                            print("User Age updated Successfully")
+                            break
             if(command == 4):
                 newRole = input("Enter the new Role :")
-                for user in users:
-                    if user["Id"] == userId:
-                        user["Role"] = newRole
-                        print("User Role updated Successfully")
-                        break
+                if(validateRole(newRole)):
+                    for user in users:
+                        if user["Id"] == userId:
+                            user["Role"] = newRole
+                            print("User Role updated Successfully")
+                            break
     with open (file_path,'w',encoding='utf-8') as file:
         json.dump(users,file,indent= 4)
 def main():
@@ -132,7 +172,7 @@ def main():
         email = input("Enter the email :")
         age = input("Enter the age     :")
         role = input("Enter the role of the user :")
-        isValidate = validateInput(name,email,age,role)
+        isValidate = validateEmptyInput(name,email,age,role)
         if(isValidate):
             createUser(name,email,age,role)  
     if(command == "count"):
