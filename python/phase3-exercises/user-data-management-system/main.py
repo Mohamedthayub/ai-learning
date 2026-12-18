@@ -2,20 +2,7 @@ import json
 import sys
 from pathlib import Path
 import re 
-def validateEmptyInput(name,email,age,role):
-    if(not name):
-        print("Name should not be empty")
-        return False
-    if(not email):
-        print("Email should not be empty")
-        return False
-    if(not age):
-        print("Age should not be empty")
-        return False
-    if(not role):
-        print("Role should not be empty")
-        return False
-    return True
+
 
 def validateName(name):
     if(not name):
@@ -49,6 +36,21 @@ def  validateRole(role):
     if (len(role) < 2):
         print("Role should not be less than 2 character")
         return False
+    return True
+
+def validateUserId(userId):
+    userId = int(userId)
+    if(not userId):
+        print("Please provide userId")
+        return  False
+    if (userId):
+        with open('users.json','r') as file:
+            users = json.load(file)
+            users = [user for user in users if user['Id'] == userId]
+            if len(users) == 0:
+                print("user deoe not exist")
+                return False
+            
     return True
 
 def showAllUsers():
@@ -97,20 +99,35 @@ def searchUsersById(userId):
     with open ('users.json','r') as file:
         users = json.load(file)
         for user in users:
-            if(user["Id"] == userId):
+            if user["Id"] ==  int(userId):
                 for [key,value] in user.items():
                     print("User Found !")
                     print(f"{key}  : {value}")
         else:
             print("User Not Found")
-            
+
+def deleteUser(userId):
+    file_path = Path('users.json')
+    userId = int(userId)
+    ask = input("Are you sure you want to delete Ahmed? (yes/no) :")
+    if(ask.strip()  == "yes"):
+        with open (file_path, 'r') as file:
+            users = json.load(file)                            
+            users = [user for user in users if user['Id'] != userId]
+            print("User deleted successfully !")
+        with open (file_path,'w') as file:
+            json.dump(users,file,indent=4)
+    else:
+        print("User deletion cancelled")
+        exit()
+
 def exitApp():
     print("Thank you for using User Management System!")
     print("Goodbye!")
 
 def updateUser():
     file_path  = Path('users.json')
-    with open ('users.json','r') as file:
+    with open (file_path ,'r') as file:
         users = json.load(file)
         # print(users)
     userId = int(input("Enter user ID : "))
@@ -162,7 +179,7 @@ def updateUser():
 def main():
     print("Welcome to the User  Management System")
     print("----------------------------------------")
-    commands = ["show","add","count","findUserById","exit","update"];
+    commands = ["show","add","count","findUserById","exit","update","delete"];
     print(f"What do you wanna do ${commands}")
     command = input("Enter the command :").strip()
     if(command == "show"):
@@ -172,16 +189,23 @@ def main():
         email = input("Enter the email :")
         age = input("Enter the age     :")
         role = input("Enter the role of the user :")
-        isValidate = validateEmptyInput(name,email,age,role)
-        if(isValidate):
-            createUser(name,email,age,role)  
+        isValid = validateName(name) or validateEmail(email) or validateUserAge(age) or validateRole(role);
+        if(isValid):
+            createUser(name,email,age,role)
     if(command == "count"):
         showUsersCount()
     if(command == "findUserById"):
-        id = int(input("Enter the User Id :"))
-        searchUsersById(id)
+        userId = input("Enter the User ID :")
+        isValidId = validateUserId(userId)
+        if(isValidId):
+            searchUsersById(id)
     if(command == "update"):
         updateUser()
+    if(command == "delete"):
+        userId = input("Enter the id to delete the user :")
+        isValidId = validateUserId(userId) 
+        if(isValidId):
+            deleteUser(userId)
     if(command == "exit"):
         exitApp()
         exit()
