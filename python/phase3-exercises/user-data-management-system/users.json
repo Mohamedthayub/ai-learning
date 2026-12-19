@@ -1,0 +1,37 @@
+[
+    {
+        "Id": 1,
+        "Name": "",
+        "Email": "aakib@gmail.com",
+        "Age": 12,
+        "Role": "children"
+    },
+    {
+        "Id": 3,
+        "Name": "Sulaiman",
+        "Email": "sulaiman@gmail.com",
+        "Age": 20,
+        "Role": "Accountant"
+    },
+    {
+        "Id": 4,
+        "Name": "Thayub",
+        "Email": "thayub@gmail.com",
+        "Age": 22,
+        "Role": "SDE"
+    },
+    {
+        "Id": 5,
+        "Name": "Mohideen",
+        "Email": "mohideen@gmail.com",
+        "Age": 20,
+        "Role": "FDE"
+    },
+    {
+        "Id": 6,
+        "Name": "Mohamed",
+        "Email": "mohamed@gmail.com",
+        "Age": 23,
+        "Role": "SRE"
+    }
+]
