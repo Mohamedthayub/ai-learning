@@ -11,7 +11,7 @@ def validateName(name):
     if(len(name) < 3):
         print("Name should not be less than 3 character")
         return False
-    
+
     return True
 
 def validateEmail(email):
@@ -48,7 +48,7 @@ def validateUserId(userId):
             users = json.load(file)
             users = [user for user in users if user['Id'] == userId]
             if len(users) == 0:
-                print("user deoe not exist")
+                print("user deoe not exist in this Id")
                 return False
             
     return True
@@ -90,6 +90,18 @@ def createUser(name,email,age,role):
         json.dump(users,file,indent= 4)
     print("User created  successfully")
 
+def searchUserByName(username):
+    with open ('users.json','r') as file:
+        users  = json.load(file)
+        matching_users = [user for user in users if username in  user["Name"].lower()]
+        if matching_users:
+            print("\nMathching Users:")
+            
+            for user in  matching_users:
+                print(f'{user["Id"]}. {user["Name"]}')
+        else:
+            print("No matching users found")
+
 def showUsersCount():
     with open('users.json', 'r') as file:
         users = json.load(file)
@@ -125,12 +137,10 @@ def exitApp():
     print("Thank you for using User Management System!")
     print("Goodbye!")
 
-def updateUser():
+def updateUser(userId):
     file_path  = Path('users.json')
     with open (file_path ,'r') as file:
         users = json.load(file)
-        # print(users)
-    userId = int(input("Enter user ID : "))
     for user in users:
         if user['Id'] == userId:
             
@@ -179,7 +189,7 @@ def updateUser():
 def main():
     print("Welcome to the User  Management System")
     print("----------------------------------------")
-    commands = ["show","add","count","findUserById","exit","update","delete"];
+    commands = ["show","add","count","findUserById","exit","update","delete","search"];
     print(f"What do you wanna do ${commands}")
     command = input("Enter the command :").strip()
     if(command == "show"):
@@ -200,12 +210,18 @@ def main():
         if(isValidId):
             searchUsersById(id)
     if(command == "update"):
-        updateUser()
+        userId  = input("Enter the id to update the user :")
+        isValid = validateUserId(userId)
+        if(isValid):
+            updateUser(userId)
     if(command == "delete"):
         userId = input("Enter the id to delete the user :")
         isValidId = validateUserId(userId) 
         if(isValidId):
             deleteUser(userId)
+    if(command == "search"):
+        username = input("Enter the name :").strip().lower()
+        searchUserByName(username)
     if(command == "exit"):
         exitApp()
         exit()
