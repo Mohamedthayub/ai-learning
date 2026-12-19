@@ -22,16 +22,9 @@
     },
     {
         "Id": 5,
-        "Name": "Mohideen",
-        "Email": "mohideen@gmail.com",
-        "Age": 20,
-        "Role": "FDE"
-    },
-    {
-        "Id": 6,
-        "Name": "Mohamed",
-        "Email": "mohamed@gmail.com",
-        "Age": 23,
-        "Role": "SRE"
+        "Name": "Raja",
+        "Email": "raja@gmail.com",
+        "Age": 25,
+        "Role": "Worker"
     }
 ]

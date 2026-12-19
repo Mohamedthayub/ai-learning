@@ -1,5 +1,4 @@
 import json
-import sys
 from pathlib import Path
 import re 
 
@@ -55,18 +54,6 @@ def validateUserId(userId):
             
     return True
 
-def showAllUsers():
-    with open('users.json','r') as file:
-        users = json.load(file)
-        if(len(users) == 0):
-            print("No Users Found")
-        else:
-            for item in users:
-                print("---------------------------------")
-                for [key,value] in item.items():
-                    print(f"{key}  : {value}")
-       
-
 def load_users():
     file_path = Path('users.json')
     if not file_path.exists():
@@ -87,9 +74,10 @@ def show_all_users():
         print("No users found")
         return 
     
-    for user in users:
-        print(user)
-
+    for item in users:
+        print("-------------------------")
+        for [key,value] in item.items():
+            print(f"{key} : {value}")
     
 def create_user(name,email,age,role):
     file_path = Path('users.json')
@@ -112,18 +100,15 @@ def create_user(name,email,age,role):
         "Role":role
     }
     users.append(user)
-    with open (file_path,'w',encoding='utf-8') as file:
-        json.dump(users,file,indent= 4)
+    save_users(users)
     print("User created  successfully")
 
 def search_user_by_name(username):
     username = username.strip().casefold()
     if not username:
         print("Search name cannot be empty")
-        return 
-
-    with open ('users.json','r', encoding="utf-8") as file:
-        users = json.load(file)
+        return
+    users = load_users()
     matching_users = [
         user for user in users 
         if username in user['Name'].casefold()
@@ -136,33 +121,28 @@ def search_user_by_name(username):
         print("Not matching users found")
         
 def show_users_count():
-    with open('users.json', 'r') as file:
-        users = json.load(file)
-        print(f"Total Registered Users: {len(users)}")  
+    users = load_users()
+    print(f"Total Registered Users: {len(users)}")  
 
 def search_users_by_id(user_id):
-    with open ('users.json','r') as file:
-        users = json.load(file)
+    users = load_users()
     user  = next((user for  user in users if user["Id"] == int(user_id)),None)
     if user:
         print("User Found")
-        
+        print("-----------------------------")
         for key,value in  user.items():
             print(f"{key}: {value}")
     else:
         print("User not Found")
 
 def delete_user(userId):
-    file_path = Path('users.json')
     userId = int(userId)
     ask = input("Are you sure you want to delete Ahmed? (yes/no) :")
     if(ask.strip()  == "yes"):
-        with open (file_path, 'r') as file:
-            users = json.load(file)                            
+            users = load_users()                          
             users = [user for user in users if user['Id'] != userId]
             print("User deleted successfully !")
-        with open (file_path,'w') as file:
-            json.dump(users,file,indent=4)
+            save_users(users)
     else:
         print("User deletion cancelled")
         return
@@ -173,9 +153,7 @@ def exit_app():
 
 def update_user(userId):
     userId = int(userId)
-    file_path  = Path('users.json')
-    with open (file_path ,'r') as file:
-        users = json.load(file)
+    users = load_users()
     for user in users:
         if user['Id'] == userId:
             
@@ -219,8 +197,7 @@ def update_user(userId):
                             user["Role"] = newRole
                             print("User Role updated Successfully")
                             break
-    with open (file_path,'w',encoding='utf-8') as file:
-        json.dump(users,file,indent= 4)
+    save_users()
 def main():
     print("Welcome to the User  Management System")
     print("----------------------------------------")
@@ -228,38 +205,39 @@ def main():
     print(f"What do you wanna do ${commands}")
     command = input("Enter the command :").strip()
     if(command == "show"):
-        showAllUsers()
-    if(command == "add"):
+        show_all_users()
+    elif(command == "add"):
         name = input("Enter the name   :")
         email = input("Enter the email :")
         age = input("Enter the age     :")
         role = input("Enter the role of the user :")
         isValid = validateName(name) and validateEmail(email) and validateUserAge(age) and validateRole(role);
         if(isValid):
-            createUser(name,email,age,role)
-    if(command == "count"):
-        showUsersCount()
-    if(command == "findUserById"):
+            create_user(name,email,age,role)
+    elif(command == "count"):
+        show_users_count()
+    elif(command == "findUserById"):
         userId = input("Enter the User ID :")
         isValidId = validateUserId(userId)
         if(isValidId):
-            searchUsersById(userId)
-    if(command == "update"):
+            search_users_by_id(userId)
+    elif(command == "update"):
         userId  = input("Enter the id to update the user :")
         isValid = validateUserId(userId)
         if(isValid):
-            updateUser(userId)
-    if(command == "delete"):
+            update_user(userId)
+    elif(command == "delete"):
         userId = input("Enter the id to delete the user :")
         isValidId = validateUserId(userId) 
         if(isValidId):
-            deleteUser(userId)
-    if(command == "sea99rch"):
+            delete_user(userId)
+    elif(command == "search"):
         username = input("Enter the name :").strip().lower()
-        searchUserByName(username)
-    if(command == "exit"):
-        exitApp()
-
+        search_user_by_name(username)
+    elif(command == "exit"):
+        exit_app()
         exit()
+    else:
+        print("Invalid Command")
 main()
 
