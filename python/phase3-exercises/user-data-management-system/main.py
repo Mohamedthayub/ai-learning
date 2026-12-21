@@ -56,6 +56,15 @@ def validateUserId(userId):
 
 def load_users():
     file_path = Path('users.json')
+    try:
+        with open (file_path, "r",encoding="utf-8") as file:
+            data = json.load(file)
+    except json.JSONDecodeError:
+        print("File is empty or contains invalid JSON")
+        data = []
+    except FileNotFoundError:
+        print("File deos not exist !")
+        data = []
     if not file_path.exists():
         return []
 
@@ -124,7 +133,7 @@ def show_users_count():
     users = load_users()
     print(f"Total Registered Users: {len(users)}")  
 
-def search_users_by_id(user_id):
+def find_users_by_id(user_id):
     users = load_users()
     user  = next((user for  user in users if user["Id"] == int(user_id)),None)
     if user:
@@ -133,20 +142,25 @@ def search_users_by_id(user_id):
         for key,value in  user.items():
             print(f"{key}: {value}")
     else:
-        print("User not Found")
+        print(f"User not Found {user_id} ")
 
-def delete_user(userId):
-    userId = int(userId)
-    ask = input("Are you sure you want to delete Ahmed? (yes/no) :")
-    if(ask.strip()  == "yes"):
-            users = load_users()                          
-            users = [user for user in users if user['Id'] != userId]
-            print("User deleted successfully !")
-            save_users(users)
+def delete_user(user_id):
+    user_id = int(user_id)
+    users = load_users()
+    user = next((user for user  in users if user['Id'] == user_id),None)
+    if user is None:
+        print("User not found")
+        return
+    ask = input(f'Are you want to delete {user['Name']}? (yes/no) :').strip().casefold()
+    if(ask == "yes"):
+        users = [
+            user for user in users
+            if user["Id"] != user_id
+        ]
+        save_users(users)
     else:
         print("User deletion cancelled")
         return
-
 def exit_app():
     print("Thank you for using User Management System!")
     print("Goodbye!")
@@ -171,7 +185,7 @@ def update_user(userId):
                            user["Name"] = newName
                            print("User name updated Successfully")
                            break
-            if(command == 2):
+            elif(command == 2):
                 newEmail  = input("Enter the new Email :") 
                 if(not validateEmail(newEmail)):    
                     print("Invalid Email")
@@ -181,7 +195,7 @@ def update_user(userId):
                             user["Email"] = newEmail
                             print("User Email updated Successfully")
                             break
-            if(command == 3):
+            elif(command == 3):
                 newAge = int(input("Enter the newAge :"))
                 if(validateUserAge(newAge)):
                     for user in  users:
@@ -189,7 +203,7 @@ def update_user(userId):
                             user["Age"] = newAge
                             print("User Age updated Successfully")
                             break
-            if(command == 4):
+            elif(command == 4):
                 newRole = input("Enter the new Role :")
                 if(validateRole(newRole)):
                     for user in users:
@@ -197,6 +211,8 @@ def update_user(userId):
                             user["Role"] = newRole
                             print("User Role updated Successfully")
                             break
+            else:
+                print("Please enter what do you wanna change ")
     save_users()
 def main():
     print("Welcome to the User  Management System")
@@ -216,11 +232,11 @@ def main():
             create_user(name,email,age,role)
     elif(command == "count"):
         show_users_count()
-    elif(command == "findUserById"):
+    elif(command == "find"):
         userId = input("Enter the User ID :")
         isValidId = validateUserId(userId)
         if(isValidId):
-            search_users_by_id(userId)
+            find_users_by_id(userId)
     elif(command == "update"):
         userId  = input("Enter the id to update the user :")
         isValid = validateUserId(userId)
@@ -239,5 +255,8 @@ def main():
         exit()
     else:
         print("Invalid Command")
+        
+        
+        
 main()
 
