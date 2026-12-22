@@ -40,41 +40,58 @@ def  validateRole(role):
     return True
 
 def validateUserId(userId):
+    file_path = Path("users.json")
     userId = int(userId)
+    if(not file_path):
+        return []
     if(not userId):
         print("Please provide userId")
         return  False
     if (userId):
-        with open('users.json','r') as file:
-            users = json.load(file)
-            users = [user for user in users if user['Id'] == userId]
-            if len(users) == 0:
-                print("user deoe not exist in this Id")
-                return False
-            
+        try:
+            with open(file_path,'r') as file:
+                    users = json.load(file)
+                    users = [user for user in users if user['Id'] == userId]
+                    if len(users) == 0:
+                        print("user not found")
+                        return False
+        except FileNotFoundError:
+            print(f"Error: {file_path} was not found")
+
     return True
 
 def load_users():
     file_path = Path('users.json')
-    try:
-        with open (file_path, "r",encoding="utf-8") as file:
-            data = json.load(file)
-    except json.JSONDecodeError:
-        print("File is empty or contains invalid JSON")
-        data = []
-    except FileNotFoundError:
-        print("File deos not exist !")
-        data = []
-    if not file_path.exists():
+    if not file_path:
         return []
+    try:
+        with open(file_path,'r',encoding='utf-8') as file:
+            users  = json.load(file)
 
-    with open (file_path, "r",encoding="utf-8") as  file:
-        return  json.load(file)
+        if not isinstance(users,list):
+            print("Invalid  data format. Expected a list of users.")
+            return None
+
+        return users
+    except FileNotFoundError:
+        print(f"Error: {file_path} was not found")
+
+    except json.JSONDecodeError:
+        if file_path.stat().st_size == 0:
+            return []
+        print("Error: users.json contains invalid JSON")
+        return  None
+    except  OSError  as error:
+        print(f"File error : {error}")
+        return None
     
 def save_users(users):
-    with open("users.json","w",encoding='utf-8') as file:
-        json.dump(users,file,indent=4)
-
+    file_path = Path('users.json')
+    try:
+        with open(file_path,"w",encoding='utf-8') as file:
+                json.dump(users,file,indent=4)
+    except  FileNotFoundError:
+        print(f"Error: {file_path} was not found")
     
 def show_all_users():
     users = load_users()
@@ -95,6 +112,8 @@ def create_user(name,email,age,role):
         with open(file_path , 'r',encoding='utf-8') as file:
             try:
                 users = json.load(file)
+            except FileNotFoundError:
+                print(f"Error: {file_path} was not found")
             except json.JSONDecodeError:
                 users = []
             
@@ -125,12 +144,15 @@ def search_user_by_name(username):
     if matching_users:
         print('\n Matching Users:')
         for user in matching_users:
-            print(f'{users["Id"]}. {user["Name"]}')
+            print(f"{user['Id']}. {user['Name']}")
     else:
         print("Not matching users found")
         
 def show_users_count():
     users = load_users()
+    if users is None:
+        return 
+        
     print(f"Total Registered Users: {len(users)}")  
 
 def find_users_by_id(user_id):
@@ -151,12 +173,13 @@ def delete_user(user_id):
     if user is None:
         print("User not found")
         return
-    ask = input(f'Are you want to delete {user['Name']}? (yes/no) :').strip().casefold()
+    ask = input(f"Are you want to delete {user['Name']}? (yes/no) :").strip().casefold()
     if(ask == "yes"):
         users = [
             user for user in users
             if user["Id"] != user_id
         ]
+        print("Successfully deleted the user ")
         save_users(users)
     else:
         print("User deletion cancelled")
@@ -168,6 +191,9 @@ def exit_app():
 def update_user(userId):
     userId = int(userId)
     users = load_users()
+    if users is None:
+        print("Unable to retrieve user information.")
+        return 
     for user in users:
         if user['Id'] == userId:
             
@@ -213,13 +239,13 @@ def update_user(userId):
                             break
             else:
                 print("Please enter what do you wanna change ")
-    save_users()
+    save_users(users)
 def main():
     print("Welcome to the User  Management System")
     print("----------------------------------------")
-    commands = ["show","add","count","findUserById","exit","update","delete","search"];
+    commands = ["show","add","count","find","exit","update","delete","search"];
     print(f"What do you wanna do ${commands}")
-    command = input("Enter the command :").strip()
+    command = input("Enter the command :  ").strip()
     if(command == "show"):
         show_all_users()
     elif(command == "add"):
@@ -256,7 +282,7 @@ def main():
     else:
         print("Invalid Command")
         
-        
+
         
 main()
 
