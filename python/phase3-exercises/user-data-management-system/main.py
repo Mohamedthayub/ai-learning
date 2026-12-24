@@ -17,8 +17,13 @@ def validateEmail(email):
     pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
     return bool(re.fullmatch(pattern, email))
 
-    
-    
+
+def  is_email_exists(email,users):
+    return any(
+        user["Email"].casefold() ==  email.strip().casefold()
+        for user in users
+    )
+
 def validateUserAge(age):
     try:
         age = int(age)
@@ -107,7 +112,7 @@ def show_all_users():
     
 def create_user(name,email,age,role):
     file_path = Path('users.json')
-    
+
     if file_path.exists():
         with open(file_path , 'r',encoding='utf-8') as file:
             try:
@@ -119,6 +124,11 @@ def create_user(name,email,age,role):
             
     else:
         users = []
+
+    if is_email_exists(email,users):
+        print("Email already registered!")
+        return
+    
     user_id = max([user["Id"] for user in users],default=0) + 1
     user = {
         "Id":user_id,
@@ -215,6 +225,9 @@ def update_user(userId):
                 newEmail  = input("Enter the new Email :") 
                 if(not validateEmail(newEmail)):    
                     print("Invalid Email")
+                elif  is_email_exists(newEmail,users):
+                    print("Email already exist")
+                    return
                 else:     
                     for user in users:
                         if user["Id"] == userId:
